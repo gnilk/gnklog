@@ -2,7 +2,9 @@
 // Created by gnilk on 20.10.23.
 //
 #include <stdarg.h>
-#ifndef WIN32
+#ifdef _WIN32
+#include <process.h>    // _getpid
+#else
 #include <unistd.h>
 #endif
 
@@ -12,7 +14,7 @@
 using namespace gnilk;
 
 Log::Log(const std::string &logName) : name(logName) {
-#ifdef WIN32
+#ifdef _WIN32
     pid = _getpid();
 #else
     pid = getpid();

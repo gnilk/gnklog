@@ -14,16 +14,11 @@ namespace gnilk {
     #define LOG_MAX_NAME_LEN 64
 #endif
 
-#ifdef WIN32
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif
-    #include <Windows.h>
-    // Will this pick up mine instead???
-    #include <process.h>
-    #ifdef _MSC_VER
-        typedef DWORD pid_t;
-    #endif
+#if defined(_WIN32) && defined(_MSC_VER)
+    // MSVC has no pid_t; _getpid() (Log.cpp) returns an int. Nothing of <Windows.h> here: a public header that includes
+    // it hands its macros (CreateWindow, min/max, ...) to every user of the logger - and inside the namespace it put
+    // <process.h>'s declarations in gnilk:: as well
+    typedef int pid_t;
 #endif
     using LogClock = std::chrono::system_clock;
     using LogTimeStamp = std::chrono::time_point<LogClock>;

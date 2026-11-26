@@ -103,7 +103,7 @@ void LogManager::Initialize() {
     // This should NOT happen - but let's check anyway...
     if (ipcHandler == nullptr) {
         switch(ipcMechanism) {
-#ifndef WIN32
+#ifndef _WIN32
             case IPCMechanism::kFifo :
                 ipcHandler = std::make_shared<LogIPCFifoUnix>();
                 break;
