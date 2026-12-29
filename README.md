@@ -1,6 +1,6 @@
 # Gnilk Logger
 
-Dependency: https://fmt.dev/latest/syntax.html  (src in src/ext/fmt - included)
+Dependency: https://fmt.dev/latest/syntax.html  (12.1.0 is bundled in src/ext/fmt)
 
 
 This the new Logger library. This replaces the 'logger' which I have been used for almost 20 years. 
@@ -23,6 +23,34 @@ void LogWriter::Debug(const char *format, ...) {
 }
 ```
 Plus have it flexible, portable and somewhat nice...
+
+# Using it from CMake
+```cmake
+include(FetchContent)
+FetchContent_Declare(gnklog
+    GIT_REPOSITORY https://github.com/gnilk/gnklog
+    GIT_TAG        <commit>
+)
+FetchContent_MakeAvailable(gnklog)
+target_link_libraries(myapp PRIVATE gnklog)
+```
+This uses the bundled version of {fmt}, which `myapp` can use as well.
+
+## Bring your own {fmt}
+Add {fmt} **before** gnklog. The target `fmt::fmt` is then picked up automatically, no options needed:
+```cmake
+FetchContent_Declare(fmt
+    GIT_REPOSITORY https://github.com/fmtlib/fmt
+    GIT_TAG        12.1.0
+)
+FetchContent_MakeAvailable(fmt)
+FetchContent_MakeAvailable(gnklog)
+```
+Don't add your own {fmt} after gnklog, you would end up with two versions in the same program.
+
+Without a `fmt::fmt` target, there are two more ways:
+* `LOG_HAVE_FMT=ON`, use an installed {fmt} (through `find_package`)
+* `LOG_HAVE_FMT=ON` and `LOG_FMT_DIR=<fmt source dir>`, use only the headers from there - you must link with {fmt} yourself
 
 # Examples:
 
