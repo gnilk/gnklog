@@ -66,6 +66,10 @@ endif()
 
 
 
+# Variables are inherited from the project including us, 'src' might already have content
+set(src)
+set(src_utest)
+
 # main source for logger library
 list(APPEND src src/logger.h)       ## <- old header
 
@@ -99,13 +103,16 @@ list(APPEND src_utest src/utests/test_logipc.cpp)
 list(APPEND src_utest src/utests/test_logmanager.cpp)
 list(APPEND src_utest src/utests/test_threading.cpp)
 
+# the sinks are written from a thread, some platforms must link with a library for this
+find_package(Threads REQUIRED)
+
 # the library
 add_library(gnklog STATIC ${src})
 add_library(gnklog::gnklog ALIAS gnklog)
 # we are often linked into shared libraries
 set_target_properties(gnklog PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(gnklog PUBLIC src)
-target_link_libraries(gnklog PUBLIC ${GNKLOG_FMT_TARGET})
+target_link_libraries(gnklog PUBLIC ${GNKLOG_FMT_TARGET} Threads::Threads)
 
 # unit tests, a shared library executed by 'trun'
 # The target always exists but consumers don't build it unless they ask for it
@@ -118,7 +125,7 @@ endif()
 set_target_properties(gnklog_utest PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 target_include_directories(gnklog_utest PRIVATE src)
 target_compile_definitions(gnklog_utest PRIVATE TRUN_USE_V1)
-target_link_libraries(gnklog_utest PRIVATE ${GNKLOG_FMT_TARGET})
+target_link_libraries(gnklog_utest PRIVATE ${GNKLOG_FMT_TARGET} Threads::Threads)
 if (GNKLOG_FMT_HEADERS_ONLY)
     # No fmt library to link with, compile it into the tests
     target_compile_definitions(gnklog_utest PRIVATE FMT_HEADER_ONLY)
