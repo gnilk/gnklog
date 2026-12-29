@@ -56,7 +56,7 @@ namespace gnilk {
             return true;
         };
 
-        virtual int Write(const LogEvent &logEvent) {
+        virtual int Write([[maybe_unused]] const LogEvent &logEvent) {
             return -1;
         };
 

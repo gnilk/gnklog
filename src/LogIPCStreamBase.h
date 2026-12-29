@@ -32,8 +32,8 @@ namespace gnilk {
         int32_t WriteEvent(const LogEvent &event, const std::string &dbgMessage) override;
         int32_t ReadEvent(LogEvent &outEvent) override;
 
-        virtual int32_t Write(const void *data, size_t szBytes) { return -1; }
-        virtual int32_t Read(void *dstBuffer, size_t maxBytes) { return -1; }
+        virtual int32_t Write([[maybe_unused]] const void *data, [[maybe_unused]] size_t szBytes) { return -1; }
+        virtual int32_t Read([[maybe_unused]] void *dstBuffer, [[maybe_unused]] size_t maxBytes) { return -1; }
     };
 
 }

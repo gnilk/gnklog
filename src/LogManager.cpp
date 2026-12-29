@@ -318,7 +318,8 @@ void LogManager::SendToSinks() {
 
         while (!sinkReadyList.empty()) {
             auto future = std::move(sinkReadyList.front());
-            future.get();
+            // Just wait for it, there is nothing to do if a sink fails to write
+            (void)future.get();
             sinkReadyList.pop_front();
         }
     }

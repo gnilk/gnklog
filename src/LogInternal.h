@@ -35,8 +35,8 @@ namespace gnilk {
         // Returns
         //       ok > 0
         //      nok < 0
-        virtual int32_t WriteEvent(const LogEvent &event, const std::string &dbgMessage) { return false; }
-        virtual int32_t ReadEvent(LogEvent &outEvent) { return false; }
+        virtual int32_t WriteEvent([[maybe_unused]] const LogEvent &event, [[maybe_unused]] const std::string &dbgMessage) { return false; }
+        virtual int32_t ReadEvent([[maybe_unused]] LogEvent &outEvent) { return false; }
 
         OnEventWritten onEventWritten={};
     };

@@ -31,9 +31,7 @@ public:
     };
 public:
     MockOutputSink() = default;
-    virtual ~MockOutputSink() {
-        int breakme = 1;
-    };
+    virtual ~MockOutputSink() = default;
 
     const std::string &GetName() override {
         static const std::string m_name = "mocksink";

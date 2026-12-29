@@ -38,11 +38,7 @@ DLL_EXPORT int test_threads_many(ITesting *t) {
     std::mutex lock;
     std::condition_variable cv;
 
-    bool bStart = false;
-
-    using DurationMS = std::chrono::duration<uint64_t, std::ratio<1, 1000> >;
-
-    auto threadfun =[&lock, &cv, &bStart](int tc){
+    auto threadfun =[&lock, &cv](int tc){
         printf("t%d started - waiting\n", tc);
         auto log = Logger::GetLog("thread");
 
@@ -83,8 +79,8 @@ DLL_EXPORT int test_threads_many(ITesting *t) {
 
     printf("Joining\n");
 
-    for(auto &t : threads) {
-        t.join();
+    for(auto &thread : threads) {
+        thread.join();
     }
 
     printf("Done\n");
