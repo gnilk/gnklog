@@ -118,17 +118,20 @@ DLL_EXPORT int test_logger_msgclasses(ITesting *t) {
 
 DLL_EXPORT int test_logger_disableall(ITesting *t) {
 
+    Logger::EnableAllLoggers();
     auto logA = Logger::GetLogger("LogA");
     TR_ASSERT(t, logA->IsEnabled());
     Logger::DisableAllLoggers();
     auto logB = Logger::GetLogger("LogB");
     TR_ASSERT(t, !logA->IsEnabled());
     TR_ASSERT(t, !logB->IsEnabled());
+    Logger::EnableAllLoggers();
     return kTR_Pass;
 }
 
 DLL_EXPORT int test_logger_disableenable(ITesting *t) {
 
+    Logger::EnableAllLoggers();
     auto logA = Logger::GetLogger("LogA");
     TR_ASSERT(t, logA->IsEnabled());
     Logger::DisableAllLoggers();
@@ -136,6 +139,7 @@ DLL_EXPORT int test_logger_disableenable(ITesting *t) {
     auto logB = Logger::GetLogger("LogB");
     TR_ASSERT(t, !logA->IsEnabled());
     TR_ASSERT(t, logB->IsEnabled());
+    Logger::EnableAllLoggers();
     return kTR_Pass;
 }
 

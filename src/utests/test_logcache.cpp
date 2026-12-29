@@ -73,6 +73,7 @@ public:
 DLL_EXPORT int test_logcache_sinkattach(ITesting *t) {
     VectorSink mySink;
     LogManager::Instance().Reset();
+    Logger::EnableAllLoggers();
 
     auto logger = Logger::GetLogger("attach");
     logger->Debug("1");
@@ -81,6 +82,12 @@ DLL_EXPORT int test_logcache_sinkattach(ITesting *t) {
     TR_ASSERT(t, mySink.logmessages.size() == 0);
     LogManager::Instance().AddSink(&mySink, "mysink");
     logger->Debug("3");
+    Logger::Consume();
+    // Must be removed, it is on the stack and the sink thread would write to it after we have returned
+    LogManager::Instance().RemoveSink("mysink");
+
+    // The first two from the cache and the last one directly
+    TR_ASSERT(t, mySink.logmessages == std::vector<std::string>({"1","2","3"}));
 
     return kTR_Pass;
 }

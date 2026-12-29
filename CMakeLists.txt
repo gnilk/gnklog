@@ -113,6 +113,9 @@ add_library(gnklog_utest SHARED ${src} ${src_utest})
 if (NOT GNKLOG_IS_TOP_LEVEL)
     set_target_properties(gnklog_utest PROPERTIES EXCLUDE_FROM_ALL TRUE)
 endif()
+# 'trun' has gnklog linked in. On macOS inline/template functions (like Log::Debug<...>) are otherwise shared between the
+# executable and this library, the tests would then run the code in 'trun' instead of ours.
+set_target_properties(gnklog_utest PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 target_include_directories(gnklog_utest PRIVATE src)
 target_compile_definitions(gnklog_utest PRIVATE TRUN_USE_V1)
 target_link_libraries(gnklog_utest PRIVATE ${GNKLOG_FMT_TARGET})
