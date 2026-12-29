@@ -17,6 +17,7 @@ using namespace gnilk;
 extern "C" {
 DLL_EXPORT int test_threads(ITesting *t);
 DLL_EXPORT int test_threads_many(ITesting *t);
+DLL_EXPORT int test_threads_consume(ITesting *t);
 }
 
 using namespace std::chrono_literals;
@@ -89,5 +90,26 @@ DLL_EXPORT int test_threads_many(ITesting *t) {
     printf("Done\n");
 
 
+    return kTR_Pass;
+}
+
+// Consume must return once everything is written. The notification of the sink thread could be lost, just one message at
+// a time makes the sink thread go to sleep for each of them. This hangs if it fails.
+DLL_EXPORT int test_threads_consume(ITesting *t) {
+    LogManager::Instance().Reset();
+    // Nothing to see here
+    Logger::SetAllSinkDebugLevel(LogLevel::kError);
+
+    auto log = Logger::GetLog("consume");
+    for(int i=0;i<200000;i++) {
+        log->Debug("message %d", i);
+        Logger::Consume();
+        // Vary the time between the messages
+        for(volatile int spin=0;spin<(i%400);) {
+            spin = spin + 1;
+        }
+    }
+
+    LogManager::Instance().Reset();
     return kTR_Pass;
 }

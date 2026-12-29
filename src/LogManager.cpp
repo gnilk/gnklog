@@ -126,6 +126,9 @@ void LogManager::Initialize() {
     cvMutex = std::make_unique<std::mutex>();
     cv = std::make_unique<std::condition_variable>();
     ipcHandler->onEventWritten = [this]() {
+        // The sink thread checks for data and goes to sleep with this lock held. Without taking it here the
+        // notification can arrive in between and is lost, 'Consume' would then wait forever.
+        std::lock_guard<std::mutex> lock(*cvMutex);
         this->cv->notify_one();
     };
 
